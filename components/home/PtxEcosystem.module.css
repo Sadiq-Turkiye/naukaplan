@@ -1,0 +1,972 @@
+.figure {
+  --ptx-flow-red: var(--red);
+  --ptx-flow-red-bright: var(--red);
+  --ptx-outline-width: 1.5px;
+  --ptx-flow-red-soft: rgba(184, 32, 37, 0.24);
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+  outline: none;
+}
+
+.viewport:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 5px;
+}
+
+.canvas {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 3 / 2;
+  background: color-mix(in srgb, var(--line) 40%, var(--paper));
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.swipeHint {
+  display: none;
+}
+
+.platformShadow {
+  fill: rgba(42, 57, 60, 0.15);
+}
+
+.platformReveal,
+.platformShadow,
+.visualNode,
+.labelNode,
+.zoneLabels,
+.carbonNote {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.platform path,
+.zone {
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.slabTop {
+  fill: var(--line);
+  stroke: color-mix(in srgb, var(--grey) 35%, transparent);
+  stroke-width: 1.2;
+}
+
+.slabLeft {
+  fill: color-mix(in srgb, var(--line) 78%, var(--grey));
+  stroke: color-mix(in srgb, var(--grey) 35%, transparent);
+  stroke-width: 1.2;
+}
+
+.slabRight {
+  fill: color-mix(in srgb, var(--line) 62%, var(--grey));
+  stroke: color-mix(in srgb, var(--grey) 35%, transparent);
+  stroke-width: 1.2;
+}
+
+.zone {
+  stroke: rgba(255, 255, 255, 0.56);
+  stroke-width: 1.5;
+}
+
+.decarbonisation {
+  fill: var(--line);
+}
+
+.applications {
+  fill: var(--paper);
+}
+
+.synthesis {
+  fill: color-mix(in srgb, var(--line) 84%, var(--grey));
+}
+
+.defossilisation {
+  fill: color-mix(in srgb, var(--line) 70%, var(--grey));
+}
+
+.zoneLabel {
+  fill: var(--ink);
+  font: 750 27px/1 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.zoneLabelApplications {
+  fill: var(--red);
+  font-size: 27px;
+  letter-spacing: 0.1em;
+}
+
+.zoneLabelSynthesis {
+  fill: var(--ink);
+  font-size: 27px;
+  letter-spacing: 0.08em;
+}
+
+.zoneLabelDefossilisation {
+  fill: var(--ink);
+  font-size: 27px;
+  letter-spacing: 0.08em;
+}
+
+.flow {
+  fill: none;
+  stroke: var(--ptx-flow-red);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.flowPrimary {
+  stroke-width: 2.25;
+}
+
+.flowSecondary {
+  stroke-width: 1.75;
+}
+
+.flowSolid {
+  stroke-dasharray: none;
+}
+
+.flowDashed {
+  stroke-dasharray: 9 9;
+}
+
+.flowDotted {
+  stroke-dasharray: 2 7;
+}
+
+.arrowHead {
+  fill: var(--ptx-flow-red);
+}
+
+.routeGroupActive,
+.routeGroupMuted,
+.nodeArtwork,
+.labelArtwork {
+  transition: opacity 180ms ease, filter 180ms ease, transform 180ms ease;
+}
+
+.routeGroupActive {
+  opacity: 1;
+  filter: drop-shadow(0 0 2px var(--ptx-flow-red-soft));
+}
+
+.routeGroupActive .routeTrack,
+.routeGroupActive .flowPulse {
+  stroke: var(--ptx-flow-red-bright);
+}
+
+.routeGroupMuted {
+  opacity: 0.2;
+}
+
+.nodeArtwork,
+.labelArtwork {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.nodeArtwork.nodeArtworkActive {
+  filter: drop-shadow(0 4px 4px rgba(26, 22, 22, 0.18));
+}
+
+.nodeArtworkRelated,
+.labelArtwork.nodeArtworkRelated {
+  opacity: 0.9;
+}
+
+.nodeArtworkMuted,
+.labelArtwork.nodeArtworkMuted {
+  opacity: 0.28;
+  filter: saturate(0.58);
+}
+
+.routeDraw,
+.flowPulse {
+  pointer-events: none;
+}
+
+:global(html.js) .figure:not(.interactive) .interactionLayer {
+  pointer-events: none;
+}
+
+.interactive .interactionLayer {
+  pointer-events: auto;
+}
+
+.interactionNode {
+  cursor: pointer;
+  outline: none;
+}
+
+.hitTarget {
+  fill: #fff;
+  fill-opacity: 0.001;
+  pointer-events: all;
+}
+
+.focusRing {
+  fill: transparent;
+  pointer-events: none;
+  stroke: transparent;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  transition: fill 180ms ease, stroke 180ms ease;
+}
+
+.interactionNodeActive .focusRing {
+  fill: rgba(184, 32, 37, 0.09);
+  stroke: rgba(184, 32, 37, 0.62);
+}
+
+.interactionNode:focus-visible .focusRing {
+  fill: rgba(255, 255, 255, 0.2);
+  stroke: #171313;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 2px #fff);
+}
+
+.routeDraw {
+  opacity: 0;
+  stroke-dasharray: var(--route-length, 1800);
+  stroke-dashoffset: var(--route-length, 1800);
+}
+
+.flowPulse {
+  opacity: 0;
+  stroke: var(--ptx-flow-red-bright);
+  stroke-width: 2;
+  stroke-dasharray: 0.035 0.965;
+  stroke-dashoffset: 1;
+}
+
+:global(html.js) .figure:not(.entered) .platformReveal,
+:global(html.js) .figure:not(.entered) .platformShadow,
+:global(html.js) .figure:not(.entered) .visualNode,
+:global(html.js) .figure:not(.entered) .labelNode,
+:global(html.js) .figure:not(.entered) .zoneLabels,
+:global(html.js) .figure:not(.entered) .carbonNote,
+:global(html.js) .figure:not(.entered) .routeTrack,
+.armed:not(.entered) .platformReveal,
+.armed:not(.entered) .platformShadow,
+.armed:not(.entered) .visualNode,
+.armed:not(.entered) .labelNode,
+.armed:not(.entered) .zoneLabels,
+.armed:not(.entered) .carbonNote,
+.armed:not(.entered) .routeTrack {
+  opacity: 0;
+}
+
+:global(html.js) .figure:not(.entered) .platformReveal,
+.armed:not(.entered) .platformReveal {
+  transform: translateY(12px) scale(0.975);
+}
+
+:global(html.js) .figure:not(.entered) .visualNode,
+:global(html.js) .figure:not(.entered) .labelNode,
+:global(html.js) .figure:not(.entered) .zoneLabels,
+:global(html.js) .figure:not(.entered) .carbonNote,
+.armed:not(.entered) .visualNode,
+.armed:not(.entered) .labelNode,
+.armed:not(.entered) .zoneLabels,
+.armed:not(.entered) .carbonNote {
+  transform: translateY(10px);
+}
+
+.entered .platformReveal {
+  animation: platform-arrive 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.entered .platformShadow {
+  animation: shadow-arrive 0.7s ease-out both;
+}
+
+.entered .zoneLabels {
+  animation: element-arrive 0.58s ease-out 0.34s both;
+}
+
+.entered .visualNode,
+.entered .labelNode,
+.entered .carbonNote {
+  animation: element-arrive 0.58s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay) both;
+}
+
+.entered .routeTrack {
+  animation: track-arrive 0.01s linear calc(var(--route-delay) + 0.76s) both;
+}
+
+.entered .routeTrack.flowDashed {
+  animation:
+    track-arrive 0.01s linear calc(var(--route-delay) + 0.76s) both,
+    route-flow var(--flow-duration) linear var(--flow-start) infinite;
+}
+
+.entered .routeDraw {
+  animation: route-draw 0.82s cubic-bezier(0.45, 0, 0.2, 1) var(--route-delay) both;
+}
+
+.entered .flowPulse {
+  animation: route-pulse 4.8s linear var(--flow-start) infinite;
+}
+
+.entered .turbineBlades {
+  animation: rotor-turn 16s linear 6.52s infinite;
+  transform-box: view-box;
+  transform-origin: var(--rotor-x) var(--rotor-y);
+}
+
+.entered .hydroRotorGroup {
+  animation: rotor-turn 18s linear 6.52s infinite reverse;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.entered .geothermalGlow {
+  animation: geothermal-breathe 3.6s ease-in-out 6.52s infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.entered .cloud {
+  animation: cloud-drift 7s ease-in-out 6.52s infinite;
+}
+
+.instant .platformReveal,
+.instant .platformShadow,
+.instant .zoneLabels,
+.instant .visualNode,
+.instant .labelNode,
+.instant .carbonNote {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+.instant .routeTrack {
+  opacity: 1 !important;
+}
+
+.instant .routeDraw {
+  display: none;
+}
+
+.paused .platformReveal,
+.paused .platformShadow,
+.paused .zoneLabels,
+.paused .visualNode,
+.paused .labelNode,
+.paused .carbonNote,
+.paused .routeTrack,
+.paused .routeDraw,
+.paused .flowPulse,
+.paused .turbineBlades,
+.paused .hydroRotorGroup,
+.paused .geothermalGlow,
+.paused .cloud {
+  animation-play-state: paused;
+}
+
+@keyframes platform-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes element-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shadow-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes track-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes route-draw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: var(--route-length, 1800);
+  }
+  1% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes route-pulse {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  8%, 86% {
+    opacity: 0.68;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes route-flow {
+  to { stroke-dashoffset: -36; }
+}
+
+@keyframes rotor-turn {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes geothermal-breathe {
+  0%, 100% { opacity: 0.54; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+@keyframes cloud-drift {
+  0%, 100% { transform: translateX(-3px); }
+  50% { transform: translateX(4px); }
+}
+
+/* Outlines belong to the shaded SVG faces and inherit their animation.
+ * Non-scaling object strokes stay 1.5 CSS px at every viewport size. */
+.solid path,
+.solid ellipse,
+.nodePad,
+.nodeChip,
+.turbineHub,
+.solarPanel,
+.hydroRotor,
+.hydroSpoke,
+.geothermalDome,
+.geothermalBase,
+.carbonHeap,
+.roofLeft,
+.roofRight,
+.farmField,
+.minePit,
+.residue,
+.aircraft path,
+.shipHull,
+.fossilCan {
+  stroke: var(--ptx-flow-red);
+  stroke-width: var(--ptx-outline-width);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.solid path,
+.solid ellipse {
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.faceTop {
+  fill: #fff;
+}
+
+.faceLeft {
+  fill: #e8eff1;
+}
+
+.faceRight {
+  fill: #ccdadd;
+}
+
+.toneUnit .faceTop {
+  fill: #b8ddeb;
+}
+
+.toneUnit .faceLeft {
+  fill: #8fc3d7;
+}
+
+.toneUnit .faceRight {
+  fill: #6ba5bd;
+}
+
+.tonePlant .faceTop {
+  fill: #f5f7f8;
+}
+
+.tonePlant .faceLeft {
+  fill: #dde5e8;
+}
+
+.tonePlant .faceRight {
+  fill: #c2cfd3;
+}
+
+.toneAccent .faceTop {
+  fill: var(--red);
+}
+
+.toneAccent .faceLeft {
+  fill: var(--red-dark);
+}
+
+.toneAccent .faceRight {
+  fill: #741317;
+}
+
+.nodePad {
+  fill: var(--paper);
+  vector-effect: non-scaling-stroke;
+}
+
+.nodeChip {
+  fill: #fff;
+  vector-effect: non-scaling-stroke;
+}
+
+.nodeChipText {
+  fill: var(--ink);
+  font: 800 23px/1 var(--body);
+  text-anchor: middle;
+}
+
+.nodeBolt,
+.batteryBolt {
+  fill: #f4b83e;
+  stroke: #cc8f18;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.turbineBlades path {
+  fill: #e8edef;
+  stroke: var(--ptx-flow-red);
+  stroke-linejoin: round;
+  stroke-width: var(--ptx-outline-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.turbineHub {
+  fill: #c6db42;
+  vector-effect: non-scaling-stroke;
+}
+
+.solarPanel {
+  fill: #b9cc43;
+  vector-effect: non-scaling-stroke;
+}
+
+.solarRule,
+.lightDetail {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.66);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.hydroRotor {
+  fill: #e2f0f4;
+  vector-effect: non-scaling-stroke;
+}
+
+.hydroSpoke {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.geothermalGlow path {
+  fill: none;
+  stroke: #f5b93c;
+  stroke-linecap: round;
+  stroke-width: 2.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.geothermalDome {
+  fill: #ffd24a;
+  vector-effect: non-scaling-stroke;
+}
+
+.geothermalBase {
+  fill: #dba426;
+}
+
+.vent {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.8);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.carbonHeap {
+  fill: #b9ada0;
+  vector-effect: non-scaling-stroke;
+}
+
+.roofLeft {
+  fill: #a4b0b6;
+}
+
+.roofRight {
+  fill: #77868f;
+}
+
+.roofLeft,
+.roofRight {
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.farmField {
+  fill: var(--line);
+}
+
+.residue {
+  fill: #8bcf60;
+  vector-effect: non-scaling-stroke;
+}
+
+.fieldRule {
+  fill: none;
+  stroke: rgba(38, 82, 31, 0.4);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.minePit {
+  fill: #c8bba9;
+  vector-effect: non-scaling-stroke;
+}
+
+.mineDeep {
+  fill: #b2a391;
+}
+
+.mineDeeper {
+  fill: #958777;
+}
+
+.sun circle {
+  fill: #ffd24a;
+  stroke: #e1a62a;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.sun path {
+  fill: none;
+  stroke: #f5b93c;
+  stroke-linecap: round;
+  stroke-width: 3.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.droplet {
+  fill: #315f9f;
+  stroke: #214173;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.cloud circle,
+.cloud rect {
+  fill: #c3cdd1;
+}
+
+.aircraft path {
+  fill: #d4dfe2;
+  vector-effect: non-scaling-stroke;
+}
+
+.shipHull {
+  fill: #e7eef0;
+  vector-effect: non-scaling-stroke;
+}
+
+.fossilCan {
+  fill: #47403d;
+  vector-effect: non-scaling-stroke;
+}
+
+.noFossil circle,
+.noFossil > path:not(.fossilCan) {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.nodeLabel {
+  fill: var(--ink);
+  font: 600 23px/1.2 var(--body);
+  letter-spacing: 0.005em;
+}
+
+.labelWarning {
+  fill: var(--red);
+  font-weight: 600;
+}
+
+.labelLeader {
+  fill: none;
+  stroke: var(--grey);
+  stroke-width: .85;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.carbonNoteTitle,
+.carbonNoteText {
+  fill: var(--grey);
+  font-family: var(--body);
+}
+
+.carbonNotePlate {
+  fill: rgba(250, 248, 247, 0.94);
+  stroke: rgba(24, 62, 68, 0.14);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.carbonNoteTitle {
+  fill: var(--red);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.carbonNoteText {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 300;
+  width: min(320px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 18px 19px 16px;
+  border: 1px solid rgba(44, 35, 35, 0.13);
+  border-top: 4px solid var(--red);
+  background: rgba(255, 253, 252, 0.985);
+  box-shadow: 0 18px 42px rgba(30, 25, 25, 0.18);
+  color: #282323;
+  font-family: var(--body);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 150ms ease, transform 150ms ease, visibility 0s linear 150ms;
+}
+
+.tooltip[data-ready="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+
+.tooltipEyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--red);
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tooltipTitle {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 1.08rem;
+  line-height: 1.15;
+}
+
+.tooltip > p {
+  margin: 0;
+  color: #6e6765;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.tooltipRoutes {
+  display: grid;
+  gap: 7px;
+  margin: 13px 0 0;
+  padding-top: 11px;
+  border-top: 1px solid rgba(44, 35, 35, 0.11);
+}
+
+.tooltipRoutes > div {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 8px;
+}
+
+.tooltipRoutes dt,
+.tooltipRoutes dd {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.38;
+}
+
+.tooltipRoutes dt {
+  color: var(--red);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.tooltipRoutes dd {
+  color: #504948;
+}
+
+.tooltipPinned {
+  display: block;
+  margin-top: 12px;
+  color: #746d6a;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+@media (max-width: 1280px) {
+  .figure {
+    width: 100%;
+  }
+
+  .viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 24px;
+    scrollbar-color: rgba(184, 32, 37, 0.42) transparent;
+    scrollbar-width: thin;
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+
+  .canvas {
+    width: 1200px;
+    min-width: 1200px;
+  }
+
+  .swipeHint {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: max-content;
+    max-width: 100%;
+    margin: 10px 0 0;
+    color: var(--red);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .swipeHint::before {
+    content: "↔";
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .canvas {
+    width: 1200px;
+    min-width: 1200px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .platformReveal,
+  .platformShadow,
+  .zoneLabels,
+  .visualNode,
+  .labelNode,
+  .carbonNote,
+  .routeTrack {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .routeDraw,
+  .flowPulse {
+    display: none;
+    animation: none !important;
+  }
+
+  .turbineBlades,
+  .hydroRotorGroup,
+  .geothermalGlow,
+  .cloud {
+    animation: none !important;
+  }
+
+  .routeGroupActive,
+  .routeGroupMuted,
+  .nodeArtwork,
+  .labelArtwork,
+  .focusRing,
+  .tooltip {
+    transition: none;
+  }
+}
+/* Small identifying details retain the same projected geometry and contours. */
+.waterChannel { fill: #cfdee2; stroke: #a6b8be; stroke-width: 1; }
+.rotorPaddle, .hullSide, .tailFin { fill: #aebdc4; stroke: var(--red); stroke-width: var(--ptx-outline-width); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.equipmentPipe { fill: none; stroke: #65767e; stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.vehicleWindow { fill: #547582; stroke: #e7eef0; stroke-width: .7; vector-effect: non-scaling-stroke; }
+.wheel { fill: #48565d; stroke: var(--red); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.rail { fill: none; stroke: #8b979c; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.aircraft .aircraftSide { fill: #8b9ca5; }
+.aircraft .equipmentPipe { fill: none; stroke: #65767e; stroke-width: 1.4; }
+.contactShadow { fill: rgba(38, 44, 48, .07); stroke: none; }
+/* The homepage is an operating system from frame one. The optional intro is
+   separate; all ambient periods divide 48 seconds for a seamless full cycle. */
+.ambient .routeTrack.flowDashed { animation: route-flow 4s linear infinite; }
+.ambient .flowPulse { animation: route-pulse 4s linear infinite; }
+.ambient .turbineBlades { animation: rotor-turn 16s linear infinite; }
+.ambient .hydroRotorGroup { animation: rotor-turn 24s linear infinite reverse; }
+.ambient .geothermalGlow { animation: geothermal-breathe 4s ease-in-out infinite; }
+.ambient .cloud { animation: cloud-drift 8s ease-in-out infinite; }
+.ambient.paused * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ambient * { animation: none !important; }
+}
+
+.conversion { fill: color-mix(in srgb, var(--line) 48%, var(--paper)); }
+.junction { fill: var(--red); pointer-events: none; }
+
+.ambient .routeTrack:not(.flowDashed) { animation: none; }
