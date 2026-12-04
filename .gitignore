@@ -42,3 +42,6 @@ AGENTS.md
 
 # local env (copy .env.example to .env.local)
 .env.local
+
+# deployable copy of the static build
+/dist/

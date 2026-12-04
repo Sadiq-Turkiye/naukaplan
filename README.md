@@ -18,6 +18,9 @@ npm run lint     # ESLint
 npm run build    # static site written to ./out
 ```
 
+`dist/` and `naukaplan-dist.zip` are copies of `out/` made for handing the built site over. Git
+ignores them. Run `npm run build` to regenerate the build.
+
 To preview the production build locally, serve the `out/` folder with any static file server, for
 example `python -m http.server 8080 --directory out`. Because of `output: 'export'`,
 `npm run start` / `next start` does not work.
@@ -94,8 +97,26 @@ If none is set, the form falls back to FormSubmit. Its first submission sends an
 the inbox, and later enquiries arrive only after someone clicks **Activate** in that email.
 
 Never put an SMTP password or a mail-service API key in a `NEXT_PUBLIC_` variable. Anything with
-that prefix is visible in the browser. `CONTACT_PAGE_CHECKLIST.md` has the requirements for a
-custom endpoint.
+that prefix is visible in the browser.
+
+### Requirements for a custom endpoint
+
+If you use `NEXT_PUBLIC_CONTACT_ENDPOINT`, it receives the enquiry as JSON over HTTPS and must return
+a 2xx response only once the enquiry has been accepted for delivery. It should:
+
+- validate, normalise and sanitise the data on the server;
+- allow only the site's origin and protect against CSRF;
+- rate-limit, and reject submissions where the hidden `website` honeypot field is filled;
+- deliver by email or CRM without logging the free-text project details;
+- validate the `documentLink` URL (the form deliberately has no file upload);
+- return generic errors with no stack traces or infrastructure details;
+- follow an agreed data-retention and deletion period.
+
+### Analytics events
+
+When a `window.dataLayer` exists (for example, Google Tag Manager), the site pushes event names for
+CTA, email, phone and directions clicks, plus form start, step completion, validation errors and
+submission success or failure. It never sends what the visitor typed into the form.
 
 ## Design tokens
 
@@ -122,6 +143,9 @@ time, so pages don't request Google Fonts at runtime.
       privacy notice before launch.
 - [ ] **Contact form delivery.** Set a provider (see above), or activate FormSubmit with a test
       submission.
-- [ ] Check the details listed in `CONTACT_PAGE_CHECKLIST.md` (legal name, phone, address, map).
+- [ ] **Confirm company details** in `lib/site.js`: legal name (Naukaplan Geliştirme Hizmetleri
+      Ltd. Şti.), email, phone (+90 212 497 09 82), address (Karaduman Sk. No:1 D:1, Arnavutköy,
+      İstanbul) and map coordinates (41.1853° N, 28.7407° E).
+- [ ] Confirm the production domain (`https://www.naukaplan.com`, set in `app/layout.jsx`).
 - [ ] After deploying, request re-indexing in Google Search Console so search results pick up
       the updated page titles.
