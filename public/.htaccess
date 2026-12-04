@@ -1,0 +1,35 @@
+# Naukaplan static site: settings for Apache / cPanel / LiteSpeed hosting.
+# Upload this file together with index.html and the _next folder (it is hidden on some systems).
+
+# Correct file types, so browsers accept the fonts, styles, scripts and video.
+<IfModule mod_mime.c>
+  AddType text/css                  .css
+  AddType application/javascript    .js
+  AddType font/woff2                .woff2
+  AddType image/webp                .webp
+  AddType image/avif                .avif
+  AddType image/svg+xml             .svg
+  AddType video/mp4                 .mp4
+  AddType text/plain                .txt
+  AddType application/xml           .xml
+  AddDefaultCharset utf-8
+  AddCharset utf-8 .css .js .html .txt .xml
+</IfModule>
+
+DirectoryIndex index.html
+Options -Indexes
+
+# Custom "page not found" page.
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+  # Fonts may be requested cross-origin (e.g. www vs. bare domain).
+  <FilesMatch "\.(woff2?|ttf|otf)$">
+    Header set Access-Control-Allow-Origin "*"
+  </FilesMatch>
+
+  # Pages must always be re-checked, so a new upload shows up immediately.
+  <FilesMatch "\.(html|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
